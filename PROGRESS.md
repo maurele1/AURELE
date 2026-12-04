@@ -7,7 +7,8 @@ Status words follow CLAUDE.md rule 15: **specified** (written in docs, no code),
 | Step | Status | Notes |
 | --- | --- | --- |
 | 1.1 Project scaffold | Implemented; local checks and CI passing; Vercel pending | See "Step 1.1" below |
-| 1.2 – 1.14 | Not started | |
+| 1.2 Database schema and security | Implemented and passing (local Postgres and real local Supabase in CI) | See "Step 1.2" below. Not yet applied to the hosted Supabase project |
+| 1.3 – 1.14 | Not started | |
 
 ## Step 1.1 — project scaffold (2026-12-04)
 
@@ -24,13 +25,28 @@ Done when (docs/02): "App runs locally and on Vercel; empty test suite passes."
 | CI on push (GitHub Actions) | Implemented and passing | First run green 2026-12-04: https://github.com/maurele1/AURELE/actions/runs/47345650856 |
 | App runs on Vercel | Not yet | Needs the founder to import the repo in Vercel |
 
+## Step 1.2 — database schema and security (2026-12-04)
+
+Done when (docs/02): "Migrations apply; security tests pass."
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Migrations apply | Implemented and passing | Real local Supabase in CI run https://github.com/maurele1/AURELE/actions/runs/47409337684 (job `database`), and plain Postgres 16 with `tests/db/supabase-shim.sql` |
+| Database tests (`npm run test:db`, 47 tests): RLS on every table, no browser write grants, no anon reads, secret tables unreadable, own-row and linked-parent reads, parent sees no course content or messages, content-free views, all check constraints, cascades on account deletion, defaults | Implemented and passing | Same CI run; also locally. A deliberate weakening (extra grant, open policy, RLS off) made 5 tests fail as expected |
+| Unit tests for the founder admin script and the attempt-limit constant | Implemented and passing | `npm test`, 19 tests |
+| Applied to the hosted Supabase project | Not yet | Founder runs `supabase link` and `supabase db push` (see report) |
+
 ## Decisions
 
 - 2026-12-04: Code lives in the private GitHub repo `maurele1/aurele`.
 - 2026-12-04: Next.js 16.5 (App Router, Cache Components on, Turbopack), Tailwind 4, Zod 4, next-intl 4 (English only), Vitest 5, Playwright.
 - 2026-12-04: Environment variables are validated lazily with Zod. Only the three Supabase variables are required so far; later steps make their own variables required.
 - 2026-12-04: Placeholder palette as `--aurele-*` CSS variables in `src/app/globals.css`, system fonts (no third-party brand fonts).
-- 2026-12-04: Supabase CLI config created (`supabase/config.jsonc`); no migrations yet (step 1.2).
+- 2026-12-04: Supabase CLI config created (`supabase/config.jsonc`).
+- 2026-12-04 (step 1.2, open question 2, safest reading): synthetic accounts live only in `supabase/seed.sql`, which `supabase db push` never applies, so they never reach production. Settings and switches are a migration so every environment gets them.
+- 2026-12-04 (step 1.2): extra database checks beyond docs/03: platform_settings accepts only `min_age_live` (10–99), `audience.child_10_12` cannot be enabled, `increased_counter` only for meaningful partial/incorrect submissions, `counter_after` 0–7, SHA-256 format for `content_hash`, username format, job error codes without free text, no self parent link.
+- 2026-12-04 (step 1.2): parent session times and learner job status are exposed through content-free views (`parent_session_times`, `my_jobs`) that filter on `auth.uid()`.
+- 2026-12-04 (step 1.2): the lease length (open question 1) is not stored in the schema; it is decided in code at step 1.9.
 
 ## Open questions for the founder
 
@@ -52,7 +68,7 @@ Raised 2026-12-04, unanswered:
 All criteria below are **specified** only.
 
 - [specified] Private testing: non-testers are refused on every route; audience switches cannot bypass it.
-- [specified] The attempt limit is 7 everywhere; any request to change it is rejected and logged.
+- [specified] The attempt limit is 7 everywhere; any request to change it is rejected and logged. (Partly done in step 1.2: code constant and database checks, passing. API rejection and logging come later.)
 - [specified] Counting follows every row of the table in `docs/04` (correct, incorrect, partial, non-attempts, system errors, frozen counter).
 - [specified] Decision order A, B, C: correct on attempt 7 → A; partial on attempt 7 → B; correct on attempt 1 → immediate confirmation.
 - [specified] Same `submission_id` returns the stored result; same id with different content is rejected; a double tap creates one attempt.
@@ -66,7 +82,7 @@ All criteria below are **specified** only.
 - [specified] Low-confidence keys go to the review queue; at the limit the explanation shows warning T13; no mastery item uses a low-confidence key; a key correction re-grades and voids affected attempts.
 - [specified] Explain-back allows 2 tries per round and 3 rounds, records `explained_after_explanation` after an explained solution or re-teach, and never leaves the learner stuck.
 - [specified] Disputes respect their limits and 2-call budget; overturned or uncertain disputes void the attempt with an audit entry.
-- [specified] Each original exercise has exactly one mastery record.
+- [implemented and passing] Each original exercise has exactly one mastery record. (Database unique constraint, step 1.2.)
 - [specified] Every status in the interface has a text label, not color alone.
 - [specified] After 7 unsuccessful writing attempts, an eighth partial revision receives feedback with no database error, no counter increase and no completed essay.
 - [specified] A mastery item cannot invoke ordinary tutoring hints or an explained answer, never creates another mastery item automatically (at most 3 per original), and never records a pass after assistance.
@@ -74,8 +90,8 @@ All criteria below are **specified** only.
 - [specified] At most 5 AI calls per learner message; an unchecked replacement is never shown; non-approve checker output is treated as reject; the system-error fallback T11 (the only fallback) is used when the budget is short, with the failure path.
 - [specified] Upload, preparation and question-generation budgets are enforced.
 - [specified] Every referenced id that belongs to another user is rejected.
-- [specified] A learner cannot write to any table from the browser, cannot read `exercise_solutions`. Before rule B, AURÈLE must not disclose an unresolved exercise's reference solution. Under rule A, it may confirm or repeat the learner's verified correct answer.
-- [specified] No user can create parent links or consents outside the parent flow, or make themselves admin.
+- [specified] A learner cannot write to any table from the browser, cannot read `exercise_solutions`. Before rule B, AURÈLE must not disclose an unresolved exercise's reference solution. Under rule A, it may confirm or repeat the learner's verified correct answer. (Partly done in step 1.2: no browser writes and no read of `exercise_solutions`, passing. The disclosure rule comes at 1.9.)
+- [specified] No user can create parent links or consents outside the parent flow, or make themselves admin. (Partly done in step 1.2: browser writes refused by the database, passing. Parent flow comes in 1.4–1.5.)
 - [specified] Usernames are normalized and unique; login errors are generic; rate limits apply; a parent cannot reset an unrelated learner's password.
 - [specified] Turning an audience off blocks sign-ups and pauses accounts with an audit entry; `app.tutoring` off stops every AI call.
 - [specified] **Access settings unavailable:** if access settings cannot be loaded, the requested gated action is denied with a neutral message.
