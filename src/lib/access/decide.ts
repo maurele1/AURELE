@@ -14,12 +14,15 @@ export type Subject =
       /** null when the auth user has no AURÈLE account row */
       role: "parent" | "learner" | "platform_admin" | null;
       tester: "approved" | "revoked" | "none";
+      /** learners only: from learner_profiles, null when no profile exists yet */
+      audience?: "child_10_12" | "teen_13_17" | "adult" | null;
+      status?: "active" | "paused" | "deleted" | null;
     };
 
-export type DenyReason = "unavailable" | "not_signed_in" | "not_invited";
+export type DenyReason = "unavailable" | "not_signed_in" | "not_invited" | "paused";
 
 export type AccessDecision =
-  | { allow: true; userId: string; isAdmin: boolean }
+  | { allow: true; userId: string; isAdmin: boolean; role: "parent" | "learner" | "platform_admin" }
   | { allow: false; reason: DenyReason };
 
 export interface AccessInput {
@@ -41,17 +44,22 @@ export function decideAccess({ privateTesting, subject, adminStatusView = false 
   if (privateTesting === "unavailable") {
     // A failed lookup is a denial, never "private testing is off". Only the
     // admin status view stays open, so the problem can be diagnosed.
-    if (isAdmin && adminStatusView) return { allow: true, userId: subject.id, isAdmin };
+    if (isAdmin && adminStatusView) return { allow: true, userId: subject.id, isAdmin, role: subject.role! };
     return { allow: false, reason: "unavailable" };
   }
 
   if (subject.role === null) return { allow: false, reason: "not_invited" };
-  if (isAdmin) return { allow: true, userId: subject.id, isAdmin };
+  if (isAdmin) return { allow: true, userId: subject.id, isAdmin, role: subject.role! };
 
   if (privateTesting === "on") {
-    return subject.tester === "approved"
-      ? { allow: true, userId: subject.id, isAdmin }
-      : { allow: false, reason: "not_invited" };
+    if (subject.tester !== "approved") return { allow: false, reason: "not_invited" };
+    // Only adults take part in private testing. A minor's account never gets
+    // in, even if it were wrongly added as a tester or an audience switch is on.
+    if (subject.role === "learner" && subject.audience && subject.audience !== "adult") {
+      return { allow: false, reason: "not_invited" };
+    }
+    if (subject.status === "paused" || subject.status === "deleted") return { allow: false, reason: "paused" };
+    return { allow: true, userId: subject.id, isAdmin, role: subject.role! };
   }
 
   // privateTesting === "off": only after a deliberate admin action recorded

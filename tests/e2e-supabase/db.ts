@@ -19,7 +19,28 @@ export const USERS = {
   tester: { id: "5e000000-0000-4000-8000-000000000002", email: "adult.tester@synthetic.aurele.invalid" },
   parent: { id: "5e000000-0000-4000-8000-000000000003", email: "parent@synthetic.aurele.invalid" },
   nonTester: { id: "5e000000-0000-4000-8000-000000000006", email: "not.a.tester@synthetic.aurele.invalid" },
+  otherParent: { id: "5e000000-0000-4000-8000-000000000007", email: "other.parent@synthetic.aurele.invalid" },
+  teen: { id: "5e000000-0000-4000-8000-000000000004", username: "synth_teen" },
 } as const;
+
+const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+
+/** Waits for the newest email to this address in the local mail catcher and returns its first link. */
+export async function latestEmailLink(to: string, since: Date): Promise<string> {
+  for (let i = 0; i < 50; i++) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+    const list = (await res.json()) as { messages?: { ID: string; Created: string }[] };
+    // Only an email sent after `since` counts: an older one would hold a used or expired link.
+    const id = list.messages?.find((m) => new Date(m.Created).getTime() >= since.getTime() - 1000)?.ID;
+    if (id) {
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text?: string; HTML?: string };
+      const m = /(https?:\/\/[^\s"<>)]+\/auth\/v1\/verify[^\s"<>)]+)/.exec(`${msg.Text ?? ""} ${msg.HTML ?? ""}`);
+      if (m) return m[1].replace(/&amp;/g, "&");
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error("No sign-in email arrived");
+}
 
 /** Waits until the REST API can (or cannot) read feature_switches, after a schema reload. */
 async function waitForSwitches(readable: boolean) {

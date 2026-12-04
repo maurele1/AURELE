@@ -11,6 +11,7 @@ afterAll(async () => {
 });
 
 const SECRET_TABLES = [
+  "learner_invitations",
   "exercise_solutions",
   "learner_logins",
   "tester_invitations",

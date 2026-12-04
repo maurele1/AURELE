@@ -7,6 +7,7 @@ export const IDS = {
   teen: "5e000000-0000-4000-8000-000000000004",
   child: "5e000000-0000-4000-8000-000000000005",
   nonTester: "5e000000-0000-4000-8000-000000000006",
+  otherParent: "5e000000-0000-4000-8000-000000000007",
 } as const;
 
 const url = process.env.DATABASE_URL;

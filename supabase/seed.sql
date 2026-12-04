@@ -18,7 +18,8 @@ begin
       ('5e000000-0000-4000-8000-000000000003'::uuid, 'parent@synthetic.aurele.invalid'),
       ('5e000000-0000-4000-8000-000000000004'::uuid, '5e000000-0000-4000-8000-000000000004@learners.aurele.invalid'),
       ('5e000000-0000-4000-8000-000000000005'::uuid, 'child@synthetic.aurele.invalid'),
-      ('5e000000-0000-4000-8000-000000000006'::uuid, 'not.a.tester@synthetic.aurele.invalid')
+      ('5e000000-0000-4000-8000-000000000006'::uuid, 'not.a.tester@synthetic.aurele.invalid'),
+      ('5e000000-0000-4000-8000-000000000007'::uuid, 'other.parent@synthetic.aurele.invalid')
     ) as t(id, email)
   loop
     insert into auth.users (
@@ -42,11 +43,15 @@ insert into public.accounts (id, role, display_name, login_kind, is_synthetic) v
   ('5e000000-0000-4000-8000-000000000003', 'parent',         'Synthetic Parent',       'email',          true),
   ('5e000000-0000-4000-8000-000000000004', 'learner',        'Synthetic Teen',         'parent_managed', true),
   ('5e000000-0000-4000-8000-000000000005', 'learner',        'Synthetic Child',        'email',          true),
-  ('5e000000-0000-4000-8000-000000000006', 'learner',        'Synthetic Non-Tester',   'email',          true);
+  ('5e000000-0000-4000-8000-000000000006', 'learner',        'Synthetic Non-Tester',   'email',          true),
+  ('5e000000-0000-4000-8000-000000000007', 'parent',         'Synthetic Other Parent', 'email',          true);
 
 insert into public.approved_testers (account_id, approved_by) values
   ('5e000000-0000-4000-8000-000000000001', '5e000000-0000-4000-8000-000000000001'),
-  ('5e000000-0000-4000-8000-000000000002', '5e000000-0000-4000-8000-000000000001');
+  ('5e000000-0000-4000-8000-000000000002', '5e000000-0000-4000-8000-000000000001'),
+  -- Parents are adults, so they can be invited testers. Minors never are.
+  ('5e000000-0000-4000-8000-000000000003', '5e000000-0000-4000-8000-000000000001'),
+  ('5e000000-0000-4000-8000-000000000007', '5e000000-0000-4000-8000-000000000001');
 
 insert into public.learner_profiles (learner_id, birth_date, audience, country, curriculum, level, subjects, language) values
   ('5e000000-0000-4000-8000-000000000002', (current_date - interval '30 years')::date, 'adult',       'US', 'US college', 'college',  '{math}', 'en'),

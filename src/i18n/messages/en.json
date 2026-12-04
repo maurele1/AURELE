@@ -19,7 +19,11 @@
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
-    "note": "AURÈLE is in private testing. Only invited testers can sign in."
+    "note": "AURÈLE is in private testing. Only invited testers can sign in.",
+    "magicTitle": "Or get a sign-in link by email",
+    "magicSubmit": "Email me a link",
+    "learnerLink": "Learner with a username? Sign in here",
+    "linkExpired": "That sign-in link has expired or was already used. Please ask for a new one."
   },
   "invite": {
     "title": "Join the AURÈLE private test",
@@ -72,6 +76,56 @@
     "privateTesting": "Private testing: {state}",
     "stateOn": "On",
     "stateOff": "Off",
-    "stateUnavailable": "Unavailable"
+    "stateUnavailable": "Unavailable",
+    "inviteRole": "Tester type",
+    "roleLearner": "Adult learner",
+    "roleParent": "Parent"
+  },
+  "learnerLogin": {
+    "title": "Learner sign-in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "note": "Use the username and password your parent set up for you."
+  },
+  "paused": {
+    "title": "Account paused"
+  },
+  "parent": {
+    "title": "Your learners",
+    "none": "No learners yet.",
+    "add": "Add a teen",
+    "resetPassword": "Set a new password",
+    "loginUsername": "Signs in with a username",
+    "loginEmail": "Signs in with their own email",
+    "audience_teen_13_17": "Teen (13–17)",
+    "audience_child_10_12": "Child (10–12)",
+    "audience_adult": "Adult",
+    "addTitle": "Add a teen",
+    "name": "Learner's name",
+    "birthDate": "Birth date",
+    "country": "Country",
+    "countryUS": "United States",
+    "method": "How will they sign in?",
+    "methodUsername": "A username and password I manage",
+    "methodEmail": "Their own email address",
+    "username": "Username",
+    "usernameHelp": "4 to 20 characters: letters a–z, digits and underscores, starting with a letter. Not their name.",
+    "password": "Password (at least 12 characters)",
+    "email": "Their email",
+    "submit": "Add learner",
+    "added": "Learner added.",
+    "inviteLink": "Send this link to your teen (it works once and expires {date}):",
+    "resetTitle": "Set a new password for {name}",
+    "resetSubmit": "Save new password",
+    "resetDone": "The new password is saved. Give it to your learner.",
+    "back": "Back to your learners"
+  },
+  "learnerInvite": {
+    "title": "Set up your AURÈLE account",
+    "intro": "Your parent invited you to AURÈLE. Choose a password for {email}.",
+    "password": "Password (at least 12 characters)",
+    "submit": "Create my account",
+    "invalid": "This invitation link is not valid or has expired. Ask your parent for a new one."
   }
 }

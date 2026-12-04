@@ -43,23 +43,27 @@ type Handler<C> = (req: Request, ctx: C, access: Allowed) => Promise<Response> |
  * Wraps every API route handler. The proxy checks the gate too; this second
  * check means a route stays protected even if the proxy is bypassed.
  */
-export function withAccess<C = unknown>(handler: Handler<C>, opts: { admin?: boolean } = {}) {
+export function withAccess<C = unknown>(handler: Handler<C>, opts: { admin?: boolean; role?: "parent" | "learner" } = {}) {
   return async (req: Request, ctx: C): Promise<Response> => {
     const access = await getAccess();
     if (!access.allow) return denyJson(access.reason);
     if (opts.admin && !access.isAdmin) return denyJson("not_invited");
+    if (opts.role && access.role !== opts.role) return denyJson("not_invited");
     return handler(req, ctx, access);
   };
 }
 
 /** For server pages: returns the allowed user or redirects. */
-export async function requirePageAccess(opts: { admin?: boolean; adminStatusView?: boolean } = {}): Promise<Allowed> {
+export async function requirePageAccess(
+  opts: { admin?: boolean; adminStatusView?: boolean; role?: "parent" | "learner" } = {},
+): Promise<Allowed> {
   const access = await getAccess({ adminStatusView: opts.adminStatusView });
   if (!access.allow) redirect(pageFor(access.reason));
   if (opts.admin && !access.isAdmin) redirect("/no-access");
+  if (opts.role && access.role !== opts.role) redirect("/no-access");
   return access;
 }
 
 export function pageFor(reason: DenyReason): string {
-  return reason === "unavailable" ? "/unavailable" : reason === "not_signed_in" ? "/sign-in" : "/no-access";
+  return reason === "unavailable" ? "/unavailable" : reason === "not_signed_in" ? "/sign-in" : reason === "paused" ? "/paused" : "/no-access";
 }

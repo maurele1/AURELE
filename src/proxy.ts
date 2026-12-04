@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { decideAccess, type DenyReason } from "@/lib/access/decide";
 import { DENY_MESSAGES, DENY_STATUS } from "@/lib/access/messages";
-import { ADMIN_STATUS_PATH, isAdminPath, isApiPath, isPublicPath } from "@/lib/access/paths";
+import { ADMIN_STATUS_PATH, isAdminPath, isApiPath, isParentPath, isPublicPath } from "@/lib/access/paths";
 import { loadSubject } from "@/lib/access/subject";
 import { verifyUser } from "@/lib/access/user";
 import { cacheTtlFromEnv, createSwitchReader, type SwitchReader } from "@/lib/switches/reader";
@@ -28,7 +28,7 @@ function deny(request: NextRequest, reason: DenyReason, base: NextResponse): Nex
   if (isApiPath(pathname)) {
     res = NextResponse.json({ error: reason, message: DENY_MESSAGES[reason] }, { status: DENY_STATUS[reason] });
   } else {
-    const target = reason === "unavailable" ? "/unavailable" : reason === "not_signed_in" ? "/sign-in" : "/no-access";
+    const target = reason === "unavailable" ? "/unavailable" : reason === "not_signed_in" ? "/sign-in" : reason === "paused" ? "/paused" : "/no-access";
     res = NextResponse.redirect(new URL(target, request.url));
   }
   for (const c of base.cookies.getAll()) res.cookies.set(c);
@@ -76,6 +76,7 @@ export async function proxy(request: NextRequest) {
 
   if (!decision.allow) return deny(request, decision.reason, response);
   if (isAdminPath(pathname) && !decision.isAdmin) return deny(request, "not_invited", response);
+  if (isParentPath(pathname) && decision.role !== "parent") return deny(request, "not_invited", response);
   return response;
 }
 

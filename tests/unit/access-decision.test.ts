@@ -16,14 +16,29 @@ const d = (privateTesting: SwitchState, subject: Subject, adminStatusView = fals
 
 describe("private-testing gate", () => {
   it("lets approved testers and the admin in while private testing is on", () => {
-    expect(d("on", tester)).toEqual({ allow: true, userId: "t", isAdmin: false });
-    expect(d("on", admin)).toEqual({ allow: true, userId: "a", isAdmin: true });
+    expect(d("on", tester)).toEqual({ allow: true, userId: "t", isAdmin: false, role: "learner" });
+    expect(d("on", admin)).toEqual({ allow: true, userId: "a", isAdmin: true, role: "platform_admin" });
   });
 
   it("refuses non-testers, revoked testers, parents and users without an account", () => {
     for (const s of [nonTester, revoked, parentNonTester, noAccount]) {
       expect(d("on", s)).toEqual({ allow: false, reason: "not_invited" });
     }
+  });
+
+  it("keeps minors out even if they were wrongly made testers", () => {
+    for (const audience of ["teen_13_17", "child_10_12"] as const) {
+      expect(d("on", { ...tester, audience })).toEqual({ allow: false, reason: "not_invited" });
+    }
+    expect(d("on", { ...tester, audience: "adult" }).allow).toBe(true);
+  });
+
+  it("lets parent testers in", () => {
+    expect(d("on", { kind: "user", id: "p", role: "parent", tester: "approved" })).toEqual({ allow: true, userId: "p", isAdmin: false, role: "parent" });
+  });
+
+  it("shows paused accounts the paused notice", () => {
+    expect(d("on", { ...tester, audience: "adult", status: "paused" })).toEqual({ allow: false, reason: "paused" });
   });
 
   it("asks anonymous visitors to sign in", () => {
@@ -45,7 +60,7 @@ describe("private-testing gate", () => {
     });
 
     it("keeps only the admin status view open, for the admin only", () => {
-      expect(d("unavailable", admin, true)).toEqual({ allow: true, userId: "a", isAdmin: true });
+      expect(d("unavailable", admin, true)).toEqual({ allow: true, userId: "a", isAdmin: true, role: "platform_admin" });
       expect(d("unavailable", tester, true)).toEqual({ allow: false, reason: "unavailable" });
     });
 

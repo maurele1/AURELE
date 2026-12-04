@@ -28,6 +28,9 @@ const PUBLIC_API_ROUTES = new Set([
   "src/app/api/auth/sign-in/route.ts",
   "src/app/api/auth/sign-out/route.ts",
   "src/app/api/invitations/accept/route.ts",
+  "src/app/api/auth/learner-sign-in/route.ts",
+  "src/app/api/auth/magic-link/route.ts",
+  "src/app/api/learner-invitations/accept/route.ts",
 ]);
 const PUBLIC_PAGES = new Set([
   "src/app/page.tsx",
@@ -35,6 +38,9 @@ const PUBLIC_PAGES = new Set([
   "src/app/unavailable/page.tsx",
   "src/app/no-access/page.tsx",
   "src/app/invite/[token]/page.tsx",
+  "src/app/learner-invite/[token]/page.tsx",
+  "src/app/learner-login/page.tsx",
+  "src/app/paused/page.tsx",
 ]);
 
 describe("architecture rules", () => {

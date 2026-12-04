@@ -12,8 +12,8 @@ async function signInApi(request: APIRequestContext, email: string, password = P
 
 async function signInUi(page: Page, email: string) {
   await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
+  await page.locator("input[name=email]").fill(email);
+  await page.locator("input[name=password]").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -43,7 +43,8 @@ test("anonymous visitors are refused on every gated page and API route", async (
 
 test("a non-tester cannot sign in, even with the teen audience switch on", async ({ page }) => {
   await sql("update public.feature_switches set enabled = true where key = 'audience.teen_13_17'");
-  for (const u of [USERS.nonTester, USERS.parent]) {
+  // (Parents are approved testers since step 1.4, so only the non-tester is checked here.)
+  for (const u of [USERS.nonTester]) {
     await signInUi(page, u.email);
     await expect(page.getByRole("main").getByRole("alert")).toHaveText(NO_ACCESS);
     const me = await page.request.get("/api/me");

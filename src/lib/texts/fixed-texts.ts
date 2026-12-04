@@ -17,4 +17,10 @@ export const AI_DISCLOSURE: FixedText = {
   text: "AURÈLE is an AI tutor. It can make mistakes. Check important facts with your course or teacher.",
 };
 
-export const FIXED_TEXTS = [AI_DISCLOSURE] as const;
+export const PAUSED_NOTICE: FixedText = {
+  ref: "T9",
+  versionId: "notice.paused.v0.1",
+  text: "AURÈLE is not available for your account right now. Your work and progress are safe. Your parent (or you, for adult accounts) has been told why and what happens next.",
+};
+
+export const FIXED_TEXTS = [AI_DISCLOSURE, PAUSED_NOTICE] as const;

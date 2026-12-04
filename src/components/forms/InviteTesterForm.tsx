@@ -19,7 +19,7 @@ export function InviteTesterForm() {
     setBusy(true);
     setError(null);
     setCopied(false);
-    const res = await postJson("/api/admin/invitations", { email: form.get("email") });
+    const res = await postJson("/api/admin/invitations", { email: form.get("email"), role: form.get("role") });
     setBusy(false);
     if (res.ok) {
       setCreated({ link: String(res.data.link), expiresAt: String(res.data.expiresAt) });
@@ -35,6 +35,13 @@ export function InviteTesterForm() {
         <label className={`${labelClass} flex-1`}>
           {t("admin.inviteEmail")}
           <input name="email" type="email" required className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {t("admin.inviteRole")}
+          <select name="role" defaultValue="learner" className={inputClass}>
+            <option value="learner">{t("admin.roleLearner")}</option>
+            <option value="parent">{t("admin.roleParent")}</option>
+          </select>
         </label>
         <button type="submit" disabled={busy} className={buttonClass}>
           {busy ? t("common.working") : t("admin.inviteSubmit")}

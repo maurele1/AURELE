@@ -6,7 +6,7 @@ import { getPublicEnv } from "@/lib/env";
 import { readJson, jsonError, BAD_REQUEST_MESSAGE } from "@/lib/http";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-const Body = z.object({ email: z.email().max(254) });
+const Body = z.object({ email: z.email().max(254), role: z.enum(["learner", "parent"]).default("learner") });
 
 /** Admin only: creates a single-use invitation and returns its link once. */
 export const POST = withAccess(
@@ -21,6 +21,7 @@ export const POST = withAccess(
       p_email: body.email,
       p_token_hash: hash,
       p_expires_at: expiresAt.toISOString(),
+      p_role: body.role,
     });
     if (error) return jsonError(400, "invitation_not_created", "The invitation could not be created.");
 
