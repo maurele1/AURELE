@@ -6,7 +6,7 @@ Status words follow CLAUDE.md rule 15: **specified** (written in docs, no code),
 
 | Step | Status | Notes |
 | --- | --- | --- |
-| 1.1 Project scaffold | Implemented; local checks passing; CI and Vercel pending first run | See "Step 1.1" below |
+| 1.1 Project scaffold | Implemented; local checks and CI passing; Vercel pending | See "Step 1.1" below |
 | 1.2 – 1.14 | Not started | |
 
 ## Step 1.1 — project scaffold (2026-12-04)
@@ -21,7 +21,7 @@ Done when (docs/02): "App runs locally and on Vercel; empty test suite passes."
 | `npm run build` | Implemented and passing | Ran locally 2026-12-04 |
 | `npm run check:bundle` (no server secret in the browser bundle) | Implemented and passing | Ran locally with sentinel secrets 2026-12-04 |
 | `npm run test:e2e` (Playwright, phone 375 px and desktop) | Implemented and passing | Ran locally against a production build 2026-12-04 (6 tests) |
-| CI on push (GitHub Actions) | Implemented | Result of first run to be recorded |
+| CI on push (GitHub Actions) | Implemented and passing | First run green 2026-12-04: https://github.com/maurele1/AURELE/actions/runs/47345650856 |
 | App runs on Vercel | Not yet | Needs the founder to import the repo in Vercel |
 
 ## Decisions
