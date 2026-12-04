@@ -6,6 +6,72 @@
   },
   "home": {
     "prototypeBadge": "Private prototype",
-    "comingSoon": "AURÈLE is in private testing with invited adult testers. Sign-in arrives in a later build step."
+    "comingSoon": "AURÈLE is in private testing with invited adult testers.",
+    "signIn": "Sign in"
+  },
+  "common": {
+    "signOut": "Sign out",
+    "working": "Working…",
+    "networkError": "Something went wrong. Please try again."
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "note": "AURÈLE is in private testing. Only invited testers can sign in."
+  },
+  "invite": {
+    "title": "Join the AURÈLE private test",
+    "intro": "You were invited to test AURÈLE. Create your account to continue.",
+    "email": "Email",
+    "displayName": "Your name",
+    "password": "Password (at least 12 characters)",
+    "submit": "Create my account",
+    "invalid": "This invitation link is not valid or has expired. Ask for a new one.",
+    "adultsOnly": "The private test is for adults (18 and over) only."
+  },
+  "learnerHome": {
+    "title": "Welcome, {name}",
+    "body": "You're part of the AURÈLE private test. Tutoring arrives in a later build step."
+  },
+  "deny": {
+    "unavailableTitle": "AURÈLE is unavailable",
+    "unavailable": "AURÈLE is unavailable right now. Please try again in a moment.",
+    "noAccessTitle": "No access",
+    "noAccess": "AURÈLE is in private testing. This account does not have access.",
+    "backHome": "Back to the start page"
+  },
+  "admin": {
+    "testersTitle": "Testers",
+    "inviteTitle": "Invite a tester",
+    "inviteEmail": "Tester's email",
+    "inviteSubmit": "Create invitation",
+    "inviteLinkLabel": "Invitation link (shown once, expires {date}). Send it to the tester yourself:",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "invitationsTitle": "Invitations",
+    "testersListTitle": "Approved testers",
+    "colEmail": "Email",
+    "colStatus": "Status",
+    "colExpires": "Expires",
+    "colName": "Name",
+    "colSince": "Since",
+    "statusUsed": "Used",
+    "statusExpired": "Expired",
+    "statusOpen": "Open",
+    "statusActive": "Active",
+    "statusRevoked": "Revoked",
+    "revoke": "Revoke",
+    "revokeReason": "Reason for revoking",
+    "revokeConfirm": "Confirm revoke",
+    "none": "None yet.",
+    "statusTitle": "Platform status",
+    "settingsLoaded": "Settings: loaded",
+    "settingsUnavailable": "Settings: unavailable. Gated actions are denied until settings load again.",
+    "privateTesting": "Private testing: {state}",
+    "stateOn": "On",
+    "stateOff": "Off",
+    "stateUnavailable": "Unavailable"
   }
 }

@@ -23,7 +23,44 @@ const importsOf = (code: string) =>
     (m) => m[1] ?? m[2] ?? m[3],
   );
 
+// Routes and pages that may skip the gate. Each enforces private testing itself.
+const PUBLIC_API_ROUTES = new Set([
+  "src/app/api/auth/sign-in/route.ts",
+  "src/app/api/auth/sign-out/route.ts",
+  "src/app/api/invitations/accept/route.ts",
+]);
+const PUBLIC_PAGES = new Set([
+  "src/app/page.tsx",
+  "src/app/sign-in/page.tsx",
+  "src/app/unavailable/page.tsx",
+  "src/app/no-access/page.tsx",
+  "src/app/invite/[token]/page.tsx",
+]);
+
 describe("architecture rules", () => {
+  it("every API route handler is wrapped in withAccess, except the public ones", () => {
+    const routes = sources.filter((f) => /^src\/app\/api\/.*\/route\.ts$/.test(f.path));
+    expect(routes.length).toBeGreaterThan(0);
+    const unguarded = routes.filter((f) => {
+      if (PUBLIC_API_ROUTES.has(f.path)) return false;
+      const handlers = [...f.code.matchAll(/export\s+(?:const|async function|function)\s+(GET|POST|PUT|PATCH|DELETE)\b(.*)/g)];
+      return handlers.length === 0 || handlers.some((m) => !/=\s*withAccess/.test(m[2]));
+    });
+    expect(unguarded.map((f) => f.path)).toEqual([]);
+  });
+
+  it("every page calls requirePageAccess, except the public ones", () => {
+    const pages = sources.filter((f) => /^src\/app\/.*page\.tsx$/.test(f.path));
+    const unguarded = pages.filter((f) => !PUBLIC_PAGES.has(f.path) && !/await requirePageAccess\(/.test(f.code));
+    expect(unguarded.map((f) => f.path)).toEqual([]);
+  });
+
+  it("the proxy's public list matches the public routes and pages", async () => {
+    const { isPublicPath } = await import("@/lib/access/paths");
+    for (const r of PUBLIC_API_ROUTES) expect(isPublicPath(r.replace(/^src\/app/, "").replace(/\/route\.ts$/, "")), r).toBe(true);
+    expect(isPublicPath("/home")).toBe(false);
+  });
+
   it("only src/lib/ai/ imports an AI provider SDK", () => {
     const offenders = sources.filter(
       (f) =>
@@ -52,7 +89,11 @@ describe("architecture rules", () => {
 
   it("SUPABASE_SERVICE_ROLE_KEY is only read in server-only modules", () => {
     const offenders = sources.filter(
-      (f) => f.code.includes("SUPABASE_SERVICE_ROLE_KEY") && !/^import "server-only";/m.test(f.code) && f.path !== "src/lib/env.ts",
+      (f) => f.code.includes("SUPABASE_SERVICE_ROLE_KEY") && !/^import "server-only";/m.test(f.code) &&
+        f.path !== "src/lib/env.ts" &&
+        // The proxy runs only on the server and cannot import "server-only";
+        // the browser-bundle check covers it.
+        f.path !== "src/proxy.ts",
     );
     expect(offenders.map((f) => f.path)).toEqual([]);
   });

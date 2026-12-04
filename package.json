@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "check:bundle": "node scripts/check-client-bundle.mjs",
     "test:db": "vitest run --config vitest.db.config.mts",
-    "db:reset:plain": "bash scripts/db-reset-local.sh"
+    "db:reset:plain": "bash scripts/db-reset-local.sh",
+    "test:e2e:supabase": "playwright test --config playwright.supabase.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

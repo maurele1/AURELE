@@ -4,8 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components stays off: almost every page is gated and per-user, and
+  // fully dynamic rendering keeps gated content out of any prerendered shell.
   poweredByHeader: false,
   turbopack: {
     rules: {

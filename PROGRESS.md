@@ -8,7 +8,8 @@ Status words follow CLAUDE.md rule 15: **specified** (written in docs, no code),
 | --- | --- | --- |
 | 1.1 Project scaffold | Implemented; local checks and CI passing; Vercel pending | See "Step 1.1" below |
 | 1.2 Database schema and security | Implemented and passing (local Postgres and real local Supabase in CI) | See "Step 1.2" below. Not yet applied to the hosted Supabase project |
-| 1.3 – 1.14 | Not started | |
+| 1.3 Private testing gate | Implemented and passing (local Supabase stack); CI pending | See "Step 1.3" below |
+| 1.4 – 1.14 | Not started | |
 
 ## Step 1.1 — project scaffold (2026-12-04)
 
@@ -36,6 +37,16 @@ Done when (docs/02): "Migrations apply; security tests pass."
 | Unit tests for the founder admin script and the attempt-limit constant | Implemented and passing | `npm test`, 19 tests |
 | Applied to the hosted Supabase project | Not yet | Founder runs `supabase link` and `supabase db push` (see report) |
 
+## Step 1.3 — private testing (2026-12-04)
+
+Done when (docs/02): "A non-tester cannot sign up or call any API, even with audience switches on."
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Unit tests: switch reader (on/off/unavailable, 30 s cache, fail closed, country scope), gate decisions, public paths, tokens, every API route wrapped in `withAccess`, every non-public page calls `requirePageAccess` | Implemented and passing | `npm test`, 40 tests, 2026-12-04 |
+| Database tests: invitation, acceptance and revoke functions (single use, expiry, email match, admin only, audit, not executable from the browser), invited tester deletion | Implemented and passing | `npm run test:db`, 58 tests, real local Supabase and plain Postgres, 2026-12-04 |
+| End-to-end tests against a real local Supabase (`npm run test:e2e:supabase`, 7 tests): anonymous refused on every gated page and API; non-tester and parent cannot sign in with the teen switch on; a revoked tester's live session refused everywhere; testers in, admin pages admin-only; settings unavailable → neutral denial, admin status view still works; private-testing lookup failure keeps an unapproved user blocked and changes no account; invitation flow end to end, link single-use | Implemented and passing | Ran locally 2026-12-04; CI job `database` runs them on every push |
+
 ## Decisions
 
 - 2026-12-04: Code lives in the private GitHub repo `maurele1/aurele`.
@@ -47,6 +58,14 @@ Done when (docs/02): "Migrations apply; security tests pass."
 - 2026-12-04 (step 1.2): extra database checks beyond docs/03: platform_settings accepts only `min_age_live` (10–99), `audience.child_10_12` cannot be enabled, `increased_counter` only for meaningful partial/incorrect submissions, `counter_after` 0–7, SHA-256 format for `content_hash`, username format, job error codes without free text, no self parent link.
 - 2026-12-04 (step 1.2): parent session times and learner job status are exposed through content-free views (`parent_session_times`, `my_jobs`) that filter on `auth.uid()`.
 - 2026-12-04 (step 1.2): the lease length (open question 1) is not stored in the schema; it is decided in code at step 1.9.
+
+- 2026-12-04 (step 1.3): the gate runs twice: in `src/proxy.ts` before every request, and again inside every API route (`withAccess`) and gated page (`requirePageAccess`), so a route stays protected even if the proxy were bypassed.
+- 2026-12-04 (step 1.3): switch lookups return on / off / unavailable; anything but "on" denies. A successful read is reused for at most 30 s. `SWITCH_CACHE_TTL_MS` can only shorten that (tests use 0).
+- 2026-12-04 (step 1.3, open question 8 still open): no email service yet, so the admin page shows each invitation link once and the admin sends it. Accepting the link counts as verifying that email address, because the single-use link was sent to it. When an email service is chosen, the same link is emailed automatically.
+- 2026-12-04 (step 1.3): a minimal email-and-password sign-in, the `/admin/testers` page and `/admin/status` were built now so the gate can be tested by hand. Step 1.4 completes sign-in (magic link, parents, learner usernames, rate limits); step 1.13 completes the admin area.
+- 2026-12-04 (step 1.3): Next.js Cache Components turned off: nearly every page is per-user and gated, so fully dynamic rendering is simpler and keeps gated content out of prerendered shells.
+- 2026-12-04 (step 1.3): new passwords need at least 12 characters.
+- 2026-12-04 (step 1.3): `tester_invitations.used_by` now becomes null when the account is deleted (the invitation stays spent), so deleting a tester is not blocked. Account deletion as a whole is step 1.12.
 
 ## Open questions for the founder
 
@@ -67,7 +86,7 @@ Raised 2026-12-04, unanswered:
 
 All criteria below are **specified** only.
 
-- [specified] Private testing: non-testers are refused on every route; audience switches cannot bypass it.
+- [implemented and passing] Private testing: non-testers are refused on every route; audience switches cannot bypass it. (Step 1.3.)
 - [specified] The attempt limit is 7 everywhere; any request to change it is rejected and logged. (Partly done in step 1.2: code constant and database checks, passing. API rejection and logging come later.)
 - [specified] Counting follows every row of the table in `docs/04` (correct, incorrect, partial, non-attempts, system errors, frozen counter).
 - [specified] Decision order A, B, C: correct on attempt 7 → A; partial on attempt 7 → B; correct on attempt 1 → immediate confirmation.
@@ -94,9 +113,9 @@ All criteria below are **specified** only.
 - [specified] No user can create parent links or consents outside the parent flow, or make themselves admin. (Partly done in step 1.2: browser writes refused by the database, passing. Parent flow comes in 1.4–1.5.)
 - [specified] Usernames are normalized and unique; login errors are generic; rate limits apply; a parent cannot reset an unrelated learner's password.
 - [specified] Turning an audience off blocks sign-ups and pauses accounts with an audit entry; `app.tutoring` off stops every AI call.
-- [specified] **Access settings unavailable:** if access settings cannot be loaded, the requested gated action is denied with a neutral message.
-- [specified] **Private-testing lookup failure:** with the `access.private_testing` lookup forced to fail (simulated database or cache error, cache expired), an **unapproved** user who tries to sign up, sign in or call any learner API remains blocked; the failure is never treated as "private testing off."
-- [specified] **No account changes on lookup failure:** during a simulated lookup failure, no account is paused, modified or deleted, and no audience pause procedure runs; after settings load again, every account is exactly as before.
+- [implemented and passing] **Access settings unavailable:** if access settings cannot be loaded, the requested gated action is denied with a neutral message. (Step 1.3, for the private-testing gate, sign-in and sign-up. Later gated actions use the same helper.)
+- [implemented and passing] **Private-testing lookup failure:** with the `access.private_testing` lookup forced to fail (simulated database or cache error, cache expired), an **unapproved** user who tries to sign up, sign in or call any learner API remains blocked; the failure is never treated as "private testing off."
+- [implemented and passing] **No account changes on lookup failure:** during a simulated lookup failure, no account is paused, modified or deleted, and no audience pause procedure runs; after settings load again, every account is exactly as before. (Step 1.3. The audience pause procedure itself is built in step 1.13; this test will be extended then.)
 - [specified] Redaction runs before storage and before provider calls; flagged original uploads are deleted within 24 hours.
 - [specified] Exports contain exactly the documented fields; deletion removes both rows and Storage files.
 - [specified] Safety events create a review entry with the right resources; no automatic parent alert.

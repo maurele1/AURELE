@@ -59,4 +59,6 @@ Build **Milestone 1** only (see `docs/02-milestone-1.md`). Do not build educator
 - Build: `npm run build`
 - Secret check on the browser bundle (after a build): `npm run check:bundle`
 - End-to-end tests (after a build): `npm run test:e2e`
+- Database tests (needs `DATABASE_URL`, see `tests/db/README.md`): `npm run test:db`
+- End-to-end tests against a local Supabase stack (after `supabase start` and a build): `npm run test:e2e:supabase`
 - Database migrations: `supabase db push`

@@ -12,6 +12,8 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: nonEmpty,
   NEXT_PUBLIC_APP_NAME: nonEmpty.default("AURÈLE"),
   NEXT_PUBLIC_DEFAULT_LANGUAGE: z.literal("en").default("en"),
+  /** Public address of the app, used in invitation links. Optional: falls back to the request's origin. */
+  NEXT_PUBLIC_SITE_URL: z.url().optional(),
 });
 
 export const serverEnvSchema = publicEnvSchema.extend({
@@ -67,5 +69,6 @@ export function getPublicEnv(): PublicEnv {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_DEFAULT_LANGUAGE: process.env.NEXT_PUBLIC_DEFAULT_LANGUAGE,
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   });
 }
