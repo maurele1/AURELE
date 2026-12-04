@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/*
+  AURÈLE placeholder palette. Neutral values until the founder's brand kit
+  exists: change them here and nowhere else. Not derived from any other
+  product's brand (CLAUDE.md rule 9).
+*/
+:root {
+  --aurele-primary: #2f5d8a;
+  --aurele-primary-contrast: #ffffff;
+  --aurele-surface: #ffffff;
+  --aurele-surface-muted: #f3f4f6;
+  --aurele-text: #1f2937;
+  --aurele-text-muted: #4b5563;
+  --aurele-border: #d1d5db;
+  --aurele-focus: #1d4ed8;
+  --aurele-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --aurele-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --aurele-primary: #8fb3d9;
+    --aurele-primary-contrast: #0b1220;
+    --aurele-surface: #111827;
+    --aurele-surface-muted: #1f2937;
+    --aurele-text: #f3f4f6;
+    --aurele-text-muted: #d1d5db;
+    --aurele-border: #374151;
+    --aurele-focus: #93c5fd;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--aurele-primary);
+  --color-primary-contrast: var(--aurele-primary-contrast);
+  --color-surface: var(--aurele-surface);
+  --color-surface-muted: var(--aurele-surface-muted);
+  --color-text: var(--aurele-text);
+  --color-text-muted: var(--aurele-text-muted);
+  --color-border: var(--aurele-border);
+  --font-sans: var(--aurele-font-sans);
+  --font-mono: var(--aurele-font-mono);
+}
+
+body {
+  background: var(--aurele-surface);
+  color: var(--aurele-text);
+  font-family: var(--aurele-font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--aurele-focus);
+  outline-offset: 2px;
+}

@@ -1,0 +1,59 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// Static checks for CLAUDE.md rules 5 and 8, alongside the ESLint rule.
+const root = process.cwd();
+
+function files(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) return files(p);
+    return /\.(ts|tsx|js|jsx|mjs)$/.test(name) ? [p] : [];
+  });
+}
+
+const sources = files(join(root, "src")).map((p) => ({
+  path: relative(root, p).replaceAll("\\", "/"),
+  code: readFileSync(p, "utf8"),
+}));
+
+const importsOf = (code: string) =>
+  [...code.matchAll(/(?:import|export)[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|^import\s+['"]([^'"]+)['"]/gm)].map(
+    (m) => m[1] ?? m[2] ?? m[3],
+  );
+
+describe("architecture rules", () => {
+  it("only src/lib/ai/ imports an AI provider SDK", () => {
+    const offenders = sources.filter(
+      (f) =>
+        !f.path.startsWith("src/lib/ai/") &&
+        importsOf(f.code).some((i) => /^(@anthropic-ai\/|openai$|@google\/genai|@mistralai\/)/.test(i)),
+    );
+    expect(offenders.map((f) => f.path)).toEqual([]);
+  });
+
+  it("modules that hold secrets are marked server-only", () => {
+    for (const path of ["src/lib/supabase/admin.ts", "src/lib/env.server.ts", "src/lib/supabase/server.ts"]) {
+      const f = sources.find((s) => s.path === path);
+      expect(f, path).toBeDefined();
+      expect(f!.code).toMatch(/^import "server-only";/m);
+    }
+  });
+
+  it("no client component imports the service-role client or server env", () => {
+    const offenders = sources.filter(
+      (f) =>
+        /^["']use client["'];?/m.test(f.code) &&
+        importsOf(f.code).some((i) => /supabase\/admin|env\.server|supabase\/server/.test(i)),
+    );
+    expect(offenders.map((f) => f.path)).toEqual([]);
+  });
+
+  it("SUPABASE_SERVICE_ROLE_KEY is only read in server-only modules", () => {
+    const offenders = sources.filter(
+      (f) => f.code.includes("SUPABASE_SERVICE_ROLE_KEY") && !/^import "server-only";/m.test(f.code) && f.path !== "src/lib/env.ts",
+    );
+    expect(offenders.map((f) => f.path)).toEqual([]);
+  });
+});

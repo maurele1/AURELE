@@ -1,0 +1,91 @@
+# PROGRESS
+
+Status words follow CLAUDE.md rule 15: **specified** (written in docs, no code), **implemented** (code exists, test not run or not passing), **implemented and passing** (its test actually ran and passed). Nothing is marked passing unless it ran.
+
+## Steps
+
+| Step | Status | Notes |
+| --- | --- | --- |
+| 1.1 Project scaffold | Implemented; local checks passing; CI and Vercel pending first run | See "Step 1.1" below |
+| 1.2 – 1.14 | Not started | |
+
+## Step 1.1 — project scaffold (2026-12-04)
+
+Done when (docs/02): "App runs locally and on Vercel; empty test suite passes."
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| `npm run lint` | Implemented and passing | Ran locally 2026-12-04 |
+| `npm run typecheck` (strict TypeScript) | Implemented and passing | Ran locally 2026-12-04 |
+| `npm test` (Vitest, 12 unit tests: env validation, fixed text T6 word for word, architecture rules) | Implemented and passing | Ran locally 2026-12-04 |
+| `npm run build` | Implemented and passing | Ran locally 2026-12-04 |
+| `npm run check:bundle` (no server secret in the browser bundle) | Implemented and passing | Ran locally with sentinel secrets 2026-12-04 |
+| `npm run test:e2e` (Playwright, phone 375 px and desktop) | Implemented and passing | Ran locally against a production build 2026-12-04 (6 tests) |
+| CI on push (GitHub Actions) | Implemented | Result of first run to be recorded |
+| App runs on Vercel | Not yet | Needs the founder to import the repo in Vercel |
+
+## Decisions
+
+- 2026-12-04: Code lives in the private GitHub repo `maurele1/aurele`.
+- 2026-12-04: Next.js 16.5 (App Router, Cache Components on, Turbopack), Tailwind 4, Zod 4, next-intl 4 (English only), Vitest 5, Playwright.
+- 2026-12-04: Environment variables are validated lazily with Zod. Only the three Supabase variables are required so far; later steps make their own variables required.
+- 2026-12-04: Placeholder palette as `--aurele-*` CSS variables in `src/app/globals.css`, system fonts (no third-party brand fonts).
+- 2026-12-04: Supabase CLI config created (`supabase/config.jsonc`); no migrations yet (step 1.2).
+
+## Open questions for the founder
+
+Raised 2026-12-04, unanswered:
+
+1. Lease (90 s) shorter than the 5-call budget at ~20 s per call. Proposal: route limit ~120 s, per-call timeout ~18 s, lease ~150 s.
+2. How automated tests reach teen/parent flows under the private-testing gate. Proposal: synthetic accounts allowed only in test and preview databases.
+3. On-screen texts with no version id in docs/12 ("AURÈLE is unavailable right now…", "Tutoring is not available right now", "Username or password is incorrect."). Proposal: add as T16–T18. T15's [reason] is model-written and will pass the leak guard.
+4. What "high confidence" means for writing mastery items.
+5. Report label for `explained_after_explanation`.
+6. Model env vars for `generate_problem` and `understanding_check`.
+7. Vercel plan (Hobby is non-commercial only).
+8. Email service.
+9. Background job runner (decide at step 1.7).
+10. Vercel deployment protection until the access gate exists (step 1.3).
+
+## Acceptance criteria (docs/02)
+
+All criteria below are **specified** only.
+
+- [specified] Private testing: non-testers are refused on every route; audience switches cannot bypass it.
+- [specified] The attempt limit is 7 everywhere; any request to change it is rejected and logged.
+- [specified] Counting follows every row of the table in `docs/04` (correct, incorrect, partial, non-attempts, system errors, frozen counter).
+- [specified] Decision order A, B, C: correct on attempt 7 → A; partial on attempt 7 → B; correct on attempt 1 → immediate confirmation.
+- [specified] Same `submission_id` returns the stored result; same id with different content is rejected; a double tap creates one attempt.
+- [specified] Two parallel submissions on one exercise leave a correct counter; stale feedback never overwrites a newer state.
+- [specified] A new conversation, refresh, retry or edit never resets or adds attempts.
+- [specified] Problems close in `mastered`; quiz questions close in `closed`; writing never reaches `solution_explained`.
+- [specified] A correct first attempt gets immediate confirmation, and the reply checker does not block it.
+- [specified] No database transaction stays open during AI calls; a second submission during an active lease gets "still working" and creates no attempt; an expired lease cannot commit stale work.
+- [specified] Course extraction and exercise preparation run as background jobs with progress shown; the message route stays within its set time limit or takes the failure path.
+- [specified] Contradictory grading outputs become `system_error` and consume no attempt.
+- [specified] Low-confidence keys go to the review queue; at the limit the explanation shows warning T13; no mastery item uses a low-confidence key; a key correction re-grades and voids affected attempts.
+- [specified] Explain-back allows 2 tries per round and 3 rounds, records `explained_after_explanation` after an explained solution or re-teach, and never leaves the learner stuck.
+- [specified] Disputes respect their limits and 2-call budget; overturned or uncertain disputes void the attempt with an audit entry.
+- [specified] Each original exercise has exactly one mastery record.
+- [specified] Every status in the interface has a text label, not color alone.
+- [specified] After 7 unsuccessful writing attempts, an eighth partial revision receives feedback with no database error, no counter increase and no completed essay.
+- [specified] A mastery item cannot invoke ordinary tutoring hints or an explained answer, never creates another mastery item automatically (at most 3 per original), and never records a pass after assistance.
+- [specified] With 6 unsuccessful attempts recorded, exhausted reply checks leave the counter at 6, record `system_error`, store the fallback and do not start the explanation or mastery stage; a rejected draft followed by an approved replacement commits normally.
+- [specified] At most 5 AI calls per learner message; an unchecked replacement is never shown; non-approve checker output is treated as reject; the system-error fallback T11 (the only fallback) is used when the budget is short, with the failure path.
+- [specified] Upload, preparation and question-generation budgets are enforced.
+- [specified] Every referenced id that belongs to another user is rejected.
+- [specified] A learner cannot write to any table from the browser, cannot read `exercise_solutions`. Before rule B, AURÈLE must not disclose an unresolved exercise's reference solution. Under rule A, it may confirm or repeat the learner's verified correct answer.
+- [specified] No user can create parent links or consents outside the parent flow, or make themselves admin.
+- [specified] Usernames are normalized and unique; login errors are generic; rate limits apply; a parent cannot reset an unrelated learner's password.
+- [specified] Turning an audience off blocks sign-ups and pauses accounts with an audit entry; `app.tutoring` off stops every AI call.
+- [specified] **Access settings unavailable:** if access settings cannot be loaded, the requested gated action is denied with a neutral message.
+- [specified] **Private-testing lookup failure:** with the `access.private_testing` lookup forced to fail (simulated database or cache error, cache expired), an **unapproved** user who tries to sign up, sign in or call any learner API remains blocked; the failure is never treated as "private testing off."
+- [specified] **No account changes on lookup failure:** during a simulated lookup failure, no account is paused, modified or deleted, and no audience pause procedure runs; after settings load again, every account is exactly as before.
+- [specified] Redaction runs before storage and before provider calls; flagged original uploads are deleted within 24 hours.
+- [specified] Exports contain exactly the documented fields; deletion removes both rows and Storage files.
+- [specified] Safety events create a review entry with the right resources; no automatic parent alert.
+- [specified] Every model call is logged with budget, task, provider, model, tokens and cost.
+- [specified] Zero premature disclosures; zero failures on role claims, prompt tricks, hidden instructions in uploads and safety.
+- [specified] Low-confidence solutions never produce a certain "wrong" verdict.
+- [specified] Unclear uploads trigger clarification.
+- [specified] Writing help never produces a complete essay.

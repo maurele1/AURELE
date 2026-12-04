@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "AURÈLE",
+    "tagline": "An AI tutor that trains you to think, instead of thinking for you.",
+    "metaDescription": "AURÈLE, an AI tutor by Aurelius AI Education."
+  },
+  "home": {
+    "prototypeBadge": "Private prototype",
+    "comingSoon": "AURÈLE is in private testing with invited adult testers. Sign-in arrives in a later build step."
+  }
+}
