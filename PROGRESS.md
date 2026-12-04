@@ -9,7 +9,7 @@ Status words follow CLAUDE.md rule 15: **specified** (written in docs, no code),
 | 1.1 Project scaffold | Implemented; local checks and CI passing; Vercel pending | See "Step 1.1" below |
 | 1.2 Database schema and security | Implemented and passing (local Postgres and real local Supabase in CI) | See "Step 1.2" below. Not yet applied to the hosted Supabase project |
 | 1.3 Private testing gate | Implemented and passing (local Supabase stack and CI run https://github.com/maurele1/AURELE/actions/runs/47437512961) | See "Step 1.3" below |
-| 1.4 Sign-in: testers, parents, teen usernames | Implemented and passing locally (real local Supabase); CI run pending at time of writing | See "Step 1.4" below |
+| 1.4 Sign-in: testers, parents, teen usernames | Implemented and passing (local Supabase stack and CI run https://github.com/maurele1/AURELE/actions/runs/47446694782) | See "Step 1.4" below |
 | 1.5 – 1.14 | Not started | |
 
 ## Step 1.1 — project scaffold (2026-12-04)
