@@ -37,7 +37,15 @@
   },
   "learnerHome": {
     "title": "Welcome, {name}",
-    "body": "You're part of the AURÈLE private test. Tutoring arrives in a later build step."
+    "status_needs_profile": "First, tell AURÈLE a little about your studies.",
+    "status_needs_parent_permission": "Your parent needs to give permission before you can start.",
+    "status_needs_agreement": "Next, read the agreement and accept it.",
+    "status_ready": "You're all set. Tutoring arrives in a later build step.",
+    "status_not_allowed": "Tutoring is not available for this account.",
+    "completeProfile": "Complete my profile",
+    "readAgreement": "Read the agreement",
+    "editProfile": "Edit my profile",
+    "viewAgreement": "See the agreement"
   },
   "deny": {
     "unavailableTitle": "AURÈLE is unavailable",
@@ -119,7 +127,9 @@
     "resetTitle": "Set a new password for {name}",
     "resetSubmit": "Save new password",
     "resetDone": "The new password is saved. Give it to your learner.",
-    "back": "Back to your learners"
+    "back": "Back to your learners",
+    "permissionGiven": "Permission: given",
+    "permissionNotGiven": "Permission: not given"
   },
   "learnerInvite": {
     "title": "Set up your AURÈLE account",
@@ -127,5 +137,34 @@
     "password": "Password (at least 12 characters)",
     "submit": "Create my account",
     "invalid": "This invitation link is not valid or has expired. Ask your parent for a new one."
+  },
+  "profile": {
+    "title": "Your learner profile",
+    "intro": "AURÈLE uses this to fit its help to your course.",
+    "birthDate": "Birth date",
+    "country": "Country",
+    "curriculum": "Curriculum or school system",
+    "curriculumHelp": "For example: US high school, AP, community college.",
+    "level": "Level",
+    "levelHelp": "For example: grade 10, first-year college.",
+    "subjects": "Subjects",
+    "subjectsHelp": "Separate subjects with commas, for example: math, physics.",
+    "language": "Language",
+    "submit": "Save my profile"
+  },
+  "agreement": {
+    "title": "Before you start",
+    "waitingForParent": "Your parent needs to give permission before you can read and accept the agreement.",
+    "alreadyAgreed": "You have already accepted this agreement.",
+    "fullTermsPending": "The full Terms of Service and Privacy Notice are being written and will be linked here."
+  },
+  "permission": {
+    "title": "Permission for {name}",
+    "statusGiven": "Permission: given",
+    "statusNotGiven": "Permission: not given",
+    "withdraw": "Withdraw permission",
+    "childLocked": "Learners under 13 need a verified parental consent that is not available yet.",
+    "linksPending": "The full Privacy Notice and Terms of Service are being written and will be linked here.",
+    "back": "Back to your learners"
   }
 }

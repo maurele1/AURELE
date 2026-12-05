@@ -4,6 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { SignOutButton } from "@/components/forms/SignOutButton";
 import { requirePageAccess } from "@/lib/access/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { PARENT_PERMISSION } from "@/lib/texts/fixed-texts";
 
 // Per-user and gated: always rendered on request, never prerendered.
 export const dynamic = "force-dynamic";
@@ -14,13 +15,17 @@ export default async function ParentHomePage() {
   const admin = createSupabaseAdminClient();
   const links = await admin.from("parent_links").select("learner_id").eq("parent_id", access.userId);
   const ids = (links.data ?? []).map((l) => l.learner_id as string);
-  const [accounts, profiles] = ids.length
+  const [accounts, profiles, permissions] = ids.length
     ? await Promise.all([
         admin.from("accounts").select("id, display_name, login_kind").in("id", ids),
         admin.from("learner_profiles").select("learner_id, audience").in("learner_id", ids),
+        admin.from("consents").select("learner_id, text_version").eq("kind", "parent_permission").is("withdrawn_at", null).in("learner_id", ids),
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }];
   const audienceOf = new Map((profiles.data ?? []).map((p) => [p.learner_id, p.audience as string]));
+  const permitted = new Set(
+    (permissions.data ?? []).filter((c) => c.text_version === PARENT_PERMISSION.versionId).map((c) => c.learner_id as string),
+  );
 
   return (
     <PageShell title={t("title")}>
@@ -34,11 +39,18 @@ export default async function ParentHomePage() {
                 {a.display_name} · {audienceOf.get(a.id) ? t(`audience_${audienceOf.get(a.id)}` as "audience_adult") : ""} ·{" "}
                 {a.login_kind === "parent_managed" ? t("loginUsername") : t("loginEmail")}
               </span>
-              {a.login_kind === "parent_managed" && (
-                <Link href={`/parent/learners/${a.id}/password`} className="underline">
-                  {t("resetPassword")}
-                </Link>
-              )}
+              <span className="flex flex-wrap gap-4">
+                {audienceOf.get(a.id) === "teen_13_17" && (
+                  <Link href={`/parent/learners/${a.id}/permission`} className="underline">
+                    {permitted.has(a.id) ? t("permissionGiven") : t("permissionNotGiven")}
+                  </Link>
+                )}
+                {a.login_kind === "parent_managed" && (
+                  <Link href={`/parent/learners/${a.id}/password`} className="underline">
+                    {t("resetPassword")}
+                  </Link>
+                )}
+              </span>
             </li>
           ))}
         </ul>

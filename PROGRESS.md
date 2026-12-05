@@ -10,7 +10,8 @@ Status words follow CLAUDE.md rule 15: **specified** (written in docs, no code),
 | 1.2 Database schema and security | Implemented and passing (local Postgres and real local Supabase in CI) | See "Step 1.2" below. Not yet applied to the hosted Supabase project |
 | 1.3 Private testing gate | Implemented and passing (local Supabase stack and CI run https://github.com/maurele1/AURELE/actions/runs/47437512961) | See "Step 1.3" below |
 | 1.4 Sign-in: testers, parents, teen usernames | Implemented and passing (local Supabase stack and CI run https://github.com/maurele1/AURELE/actions/runs/47446694782) | See "Step 1.4" below |
-| 1.5 – 1.14 | Not started | |
+| 1.5 Learner profile and consent | Implemented and passing locally (real local Supabase); CI run pending at time of writing | See "Step 1.5" below |
+| 1.6 – 1.14 | Not started | |
 
 ## Step 1.1 — project scaffold (2026-12-04)
 
@@ -59,6 +60,18 @@ Done when (docs/02): "Login tests pass with synthetic accounts."
 | End-to-end tests on a real local Supabase (`npm run test:e2e:supabase`, 17 tests in total, 10 new): username login with generic errors (wrong name, wrong password, paused account all give the same text); rate limit after 5 failures, even with the right password; parent cannot add a teen while the teen audience is off, nor a child ever; parent adds a teen with a username; only the managing linked parent can reset the password; parent invites a teen by email, link single use; magic link for a tester works, a non-tester's link leads to "no access", an unknown address gets the same reply; admin invites a parent tester, roles stay in their own areas | Implemented and passing | Ran locally 2026-12-04; CI job `database` runs them on every push |
 | Private testing still applies | Implemented and passing | Teens and children never pass the gate while private testing is on (synthetic teen accounts reach the credential check and are then refused with "no access") |
 
+## Step 1.5 — learner profile and consent (2026-12-05)
+
+Done when (docs/02): "A synthetic teen cannot start tutoring before parent permission and agreement."
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Unit tests: readiness rule (teen needs a complete profile, then current T4 permission from a parent who is still linked, then their own current T1; withdrawn, outdated, wrongly-given or unlinked consents never count; adults need their own current T3; children, paused accounts, parents and admins never tutor); T1, T3, T4, T7 shown word for word with their version ids | Implemented and passing | `npm test`, 77 tests, 2026-12-05 |
+| Database tests: profile creation (adults only, nothing stored for anyone younger, birth date/audience/country never changed afterwards), parent permission (linked parent only, child refused, idempotent, audited, withdrawal, new version replaces old, one active consent per kind), learner agreement (teen only after permission, right text per audience, personal rule ≤ 200 chars), every SECURITY DEFINER function closed to browser roles | Implemented and passing | `npm run test:db`, 88 tests, real local Supabase, 2026-12-05 |
+| End-to-end tests on real local Supabase (4 new, 21 in total): new adult tester → profile (under-18 date refused, nothing stored) → T3 with personal rule → ready; outdated or wrong agreement version refused; a learner cannot use the parent route; linked parent gives and withdraws permission on the T4 page; unlinked parent refused (API and page); child refused (verified parental consent needed) | Implemented and passing | `npm run test:e2e:supabase`, 2026-12-05 |
+| Teen screens (profile completion, T1 with its quiz) | Implemented; not reachable end to end | Private testing keeps every minor out, so the teen pages are verified through the readiness unit tests, the database functions and the API checks, not through a signed-in teen browser session |
+| Tutoring routes call the readiness check | Specified | `requireTutoringReady` exists (`src/lib/consent/server.ts`); tutoring routes arrive in step 1.9 and must call it. `GET /api/tutoring/ready` reports the state now |
+
 ## Decisions
 
 - 2026-12-04: Code lives in the private GitHub repo `maurele1/aurele`.
@@ -84,6 +97,10 @@ Done when (docs/02): "Login tests pass with synthetic accounts."
 - 2026-12-04 (step 1.4): every learner login failure (unknown name, wrong password, paused account, rate limited) shows "Username or password is incorrect." Rate limit: 5 failures per 15 minutes per hashed IP and per hashed identifier. Magic-link requests always give the same reply and never create an account.
 - 2026-12-04 (step 1.4): paused or deleted accounts see fixed text T9 (`notice.paused.v0.1`).
 - 2026-12-04 (step 1.4): Supabase local config raises the auth rate limits for tests only. On the hosted project, the founder sets the Site URL and redirect URLs (`<site>/auth/callback`) for magic links.
+- 2026-12-05 (step 1.5): "ready to tutor" is one server rule (`decideReadiness`). Consents count only for the text version currently shown; a new text version needs a new consent. Parent permission counts only while its giver is still linked.
+- 2026-12-05 (step 1.5, safest reading): a teen can accept T1 only after the parent's permission. An adult tester creates their own profile once; birth date and country cannot be changed afterwards from the learner's side (docs/05: "birth date only via support"). An under-18 birth date on an adult profile is refused and nothing is stored.
+- 2026-12-05 (step 1.5): curriculum and level are short free text, subjects a list of 1–10. Country and language lists come from the switches that are on (US, English).
+- 2026-12-05 (step 1.5): T3's personal AI-use rule is optional and stored in `learner_profiles.personal_ai_rule` (≤ 200 characters). T7 is shown on the profile screen; it is a notice, so no consent row is stored for it.
 
 ## Open questions for the founder
 
@@ -99,6 +116,11 @@ Raised 2026-12-04, unanswered:
 8. Email service.
 9. Background job runner (decide at step 1.7).
 10. Vercel deployment protection until the access gate exists (step 1.3).
+
+Raised 2026-12-05 (step 1.5):
+
+11. T1's quiz gives only the correct choice. Two wrong choices are proposed in `src/lib/texts/fixed-texts.ts` ("It gives me the full answer right away.", "It refuses to help me at all."). Approve or replace, and give them a version.
+12. T3 and T4 link to the full Terms of Service and Privacy Notice, which counsel has not written yet. The screens say they "are being written and will be linked here." Confirm this is acceptable for adult testers.
 
 ## Acceptance criteria (docs/02)
 
@@ -128,7 +150,7 @@ All criteria below are **specified** only.
 - [specified] Upload, preparation and question-generation budgets are enforced.
 - [specified] Every referenced id that belongs to another user is rejected.
 - [specified] A learner cannot write to any table from the browser, cannot read `exercise_solutions`. Before rule B, AURÈLE must not disclose an unresolved exercise's reference solution. Under rule A, it may confirm or repeat the learner's verified correct answer. (Partly done in step 1.2: no browser writes and no read of `exercise_solutions`, passing. The disclosure rule comes at 1.9.)
-- [specified] No user can create parent links or consents outside the parent flow, or make themselves admin. (Partly done in step 1.2: browser writes refused by the database, passing. Parent flow comes in 1.4–1.5.)
+- [implemented and passing] No user can create parent links or consents outside the parent flow, or make themselves admin. (Browser writes refused by the database, step 1.2; parent links only in the setup flows, step 1.4; consents only through the parent and learner flows, step 1.5.)
 - [implemented and passing] Usernames are normalized and unique; login errors are generic; rate limits apply; a parent cannot reset an unrelated learner's password. (Step 1.4.)
 - [specified] Turning an audience off blocks sign-ups and pauses accounts with an audit entry; `app.tutoring` off stops every AI call.
 - [implemented and passing] **Access settings unavailable:** if access settings cannot be loaded, the requested gated action is denied with a neutral message. (Step 1.3, for the private-testing gate, sign-in and sign-up. Later gated actions use the same helper.)
